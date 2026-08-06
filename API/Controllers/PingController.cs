@@ -1,0 +1,46 @@
+﻿using Infrastructure.CaptchaServices;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Processing;
+
+namespace API.Controllers
+{
+    [Route("api/[controller]/[action]")]
+    [ControllerName("PingController")]
+    [ApiController]
+    public class PingController : ControllerBase
+    {
+        [HttpGet]
+        public async Task<IActionResult> Ping()
+        {
+            return Ok("dHJvamFuOi8vMUAxMy4wMS0tMjAyNC4wMi4xMy50aW1lOjEzMDE/c25pPWZha2VfaXBfZm9yX3N1Yl9saW5rJnNlY3VyaXR5PXRscyMlRTIlOEYlQjM1MS40NDIvMTAwR0IlMjAlRjAlOUYlOTMlODUyMyUyMCVEOCVCMSVEOSU4OCVEOCVCMiUyMCVEOCVBNyVEOCVCOSVEOCVBQSVEOCVBOCVEOCVBNyVEOCVCMQojSGlkZGlmeSBhdXRvIGlwOiAyMDguODcuMjQxLjE2OSBVUyA0MDY3NiB1bmtub3duIEVSUk9SIGZ1bGxuYW1lPUFTNDA2NzYgZGVmYXVsdDpwc20Kdmxlc3M6Ly9jOTVkOGIyMC0yZGQwLTRiNGYtOGUzMC1lMGM1ZDg5NjI5OWNAOTUuMTc5LjE4My4xMDM6NDQzP2hpZGRpZnk9MSZzbmk9c2xhY2staW1ncy5jb20mdHlwZT10Y3AmYWxwbj1odHRwLzEuMSZlbmNyeXB0aW9uPW5vbmUmZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZmbG93PXh0bHMtcnByeC12aXNpb24mc2VjdXJpdHk9cmVhbGl0eSZwYms9TzNoSFBGdHRENlZ2X1lEeFU4OHdLd0MtOWZUZ3owbEgybHpSLWRSLXlWSSZzaWQ9NzgzNzZiI3NsYWNrLWltZ3MuY29tJTIwcmVhbGl0eSUyMFhUTFMlMjBkaXJlY3QlMjB2bGVzcwp2bGVzczovL2M5NWQ4YjIwLTJkZDAtNGI0Zi04ZTMwLWUwYzVkODk2Mjk5Y0BybXoubW9uc3Rlcjo0NDM/aGlkZGlmeT0xJnNuaT1ybXoubW9uc3RlciZ0eXBlPXdzJmFscG49aDImcGF0aD0vV3E0SmJtakVib0F6Q3FxWTc5UUQwWWZrNzlUJmhvc3Q9cm16Lm1vbnN0ZXImZW5jcnlwdGlvbj1ub25lJmZwPWNocm9tZSZoZWFkZXJUeXBlPU5vbmUmc2VjdXJpdHk9dGxzI3N1YiUyMHRsc19oMiUyMFdTJTIwQ0ROJTIwdmxlc3MKdHJvamFuOi8vYzk1ZDhiMjAtMmRkMC00YjRmLThlMzAtZTBjNWQ4OTYyOTljQHJtei5tb25zdGVyOjQ0Mz9oaWRkaWZ5PTEmc25pPXJtei5tb25zdGVyJnR5cGU9d3MmYWxwbj1oMiZwYXRoPS9NVjVzdDhKRlVLOUVteUpxWTc5UUQwWWZrNzlUJmhvc3Q9cm16Lm1vbnN0ZXImZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzX2gyJTIwV1MlMjBDRE4lMjB0cm9qYW4Kdmxlc3M6Ly9jOTVkOGIyMC0yZGQwLTRiNGYtOGUzMC1lMGM1ZDg5NjI5OWNAcm16Lm1vbnN0ZXI6NDQzP2hpZGRpZnk9MSZzbmk9cm16Lm1vbnN0ZXImdHlwZT1ncnBjJmFscG49aDImcGF0aD1XcTRKYm1qRWJvQXpDcUxBaGpSVVFsTTN1Jmhvc3Q9cm16Lm1vbnN0ZXImc2VydmljZU5hbWU9V3E0SmJtakVib0F6Q3FMQWhqUlVRbE0zdSZtb2RlPWd1biZlbmNyeXB0aW9uPW5vbmUmZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzX2gyJTIwZ3JwYyUyMENETiUyMHZsZXNzCnRyb2phbjovL2M5NWQ4YjIwLTJkZDAtNGI0Zi04ZTMwLWUwYzVkODk2Mjk5Y0BybXoubW9uc3Rlcjo0NDM/aGlkZGlmeT0xJnNuaT1ybXoubW9uc3RlciZ0eXBlPWdycGMmYWxwbj1oMiZwYXRoPU1WNXN0OEpGVUs5RW15SkxBaGpSVVFsTTN1Jmhvc3Q9cm16Lm1vbnN0ZXImc2VydmljZU5hbWU9TVY1c3Q4SkZVSzlFbXlKTEFoalJVUWxNM3UmbW9kZT1ndW4mZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzX2gyJTIwZ3JwYyUyMENETiUyMHRyb2phbgp2bGVzczovL2M5NWQ4YjIwLTJkZDAtNGI0Zi04ZTMwLWUwYzVkODk2Mjk5Y0BybXoubW9uc3Rlcjo0NDM/aGlkZGlmeT0xJnNuaT1ybXoubW9uc3RlciZ0eXBlPXdzJmFscG49aHR0cC8xLjEmcGF0aD0vV3E0SmJtakVib0F6Q3FxWTc5UUQwWWZrNzlUJmhvc3Q9cm16Lm1vbnN0ZXImZW5jcnlwdGlvbj1ub25lJmZwPWNocm9tZSZoZWFkZXJUeXBlPU5vbmUmc2VjdXJpdHk9dGxzI3N1YiUyMHRscyUyMFdTJTIwQ0ROJTIwdmxlc3MKdHJvamFuOi8vYzk1ZDhiMjAtMmRkMC00YjRmLThlMzAtZTBjNWQ4OTYyOTljQHJtei5tb25zdGVyOjQ0Mz9oaWRkaWZ5PTEmc25pPXJtei5tb25zdGVyJnR5cGU9d3MmYWxwbj1odHRwLzEuMSZwYXRoPS9NVjVzdDhKRlVLOUVteUpxWTc5UUQwWWZrNzlUJmhvc3Q9cm16Lm1vbnN0ZXImZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzJTIwV1MlMjBDRE4lMjB0cm9qYW4Kdmxlc3M6Ly9jOTVkOGIyMC0yZGQwLTRiNGYtOGUzMC1lMGM1ZDg5NjI5OWNAcm16Lm1vbnN0ZXI6NDQzP2hpZGRpZnk9MSZzbmk9cm16Lm1vbnN0ZXImdHlwZT1ncnBjJmFscG49aHR0cC8xLjEmcGF0aD1XcTRKYm1qRWJvQXpDcUxBaGpSVVFsTTN1Jmhvc3Q9cm16Lm1vbnN0ZXImc2VydmljZU5hbWU9V3E0SmJtakVib0F6Q3FMQWhqUlVRbE0zdSZtb2RlPWd1biZlbmNyeXB0aW9uPW5vbmUmZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzJTIwZ3JwYyUyMENETiUyMHZsZXNzCnRyb2phbjovL2M5NWQ4YjIwLTJkZDAtNGI0Zi04ZTMwLWUwYzVkODk2Mjk5Y0BybXoubW9uc3Rlcjo0NDM/aGlkZGlmeT0xJnNuaT1ybXoubW9uc3RlciZ0eXBlPWdycGMmYWxwbj1odHRwLzEuMSZwYXRoPU1WNXN0OEpGVUs5RW15SkxBaGpSVVFsTTN1Jmhvc3Q9cm16Lm1vbnN0ZXImc2VydmljZU5hbWU9TVY1c3Q4SkZVSzlFbXlKTEFoalJVUWxNM3UmbW9kZT1ndW4mZnA9Y2hyb21lJmhlYWRlclR5cGU9Tm9uZSZzZWN1cml0eT10bHMjc3ViJTIwdGxzJTIwZ3JwYyUyMENETiUyMHRyb2phbg==");
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> PingAuthorize()
+        {
+            
+            return Ok(new KKK());
+        }
+
+        [HttpGet]
+        [ValidateCaptcha]
+        public async Task<IActionResult> PingCapctha()
+        {
+
+            return Ok(new KKK());
+        }
+    }
+    public class KKK
+    {
+        public string Id { get; set; }
+        public EEE MyProperty { get; set; }
+    }
+    public class EEE
+    {
+        public string MyProperty { get; set; }
+    }
+}
